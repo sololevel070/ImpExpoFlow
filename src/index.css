@@ -1,0 +1,101 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Poppins:wght@400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #4f6bff;
+  --color-primary-dark: #1e2a5a;
+  --color-accent: #8b5cf6;
+
+  /* Map existing colors to brand colors */
+  --color-indigo-50: #eff2ff;
+  --color-indigo-500: #4f6bff;
+  --color-indigo-600: #4f6bff;
+  --color-indigo-700: #3b52cc;
+  --color-sky-500: #4f6bff;
+  --color-sky-600: #1e2a5a;
+
+  --font-heading: 'Poppins', 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-sans: 'Inter', sans-serif;
+}
+
+@layer base {
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: var(--font-body);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  #root {
+    min-height: 100dvh;
+    width: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .font-heading {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Logo Styles */
+.logo {
+  height: 32px;
+  width: auto;
+  transition: height 0.2s ease;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 768px) {
+  .logo {
+    height: 24px;
+  }
+}
+
+/* Button & Card Styles */
+.btn-primary {
+  @apply bg-gradient-to-r from-[#4f6bff] to-[#8b5cf6] text-white shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/40 transition-all duration-300;
+}
+
+.card-premium {
+  @apply bg-white border border-slate-100 shadow-sm hover:shadow-md transition-shadow duration-300;
+}
+
+/* Custom App Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #e2e8f0;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #cbd5e1;
+}
+
+.pb-safe-area {
+  padding-bottom: env(safe-area-inset-bottom);
+}

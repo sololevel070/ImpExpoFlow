@@ -1,0 +1,31 @@
+{
+    "name": "projects/4005900308091197756",
+    "projectId": "4005900308091197756",
+    "title": "ImexpoFlow",
+    "visibility": "PRIVATE",
+    "createTime": "2026-04-07T13:42:09.650133Z",
+    "updateTime": "2026-04-15T17:35:06.512539Z",
+    "projectType": "PROJECT_DESIGN",
+    "origin": "STITCH",
+    "deviceType": "DESKTOP",
+    "designTheme": {
+        "colorMode": "LIGHT",
+        "font": "INTER",
+        "roundness": "ROUND_EIGHT",
+        "customColor": "#0ea5e9",
+        "saturation": 3
+    },
+    "screens": {
+        "landing": {
+            "id": "f4e843a79d5f483fba059b5446651f2c",
+            "sourceScreen": "projects/4005900308091197756/screens/f4e843a79d5f483fba059b5446651f2c",
+            "x": 0,
+            "y": 0,
+            "width": 2560,
+            "height": 8798
+        }
+    },
+    "metadata": {
+        "userRole": "OWNER"
+    }
+}

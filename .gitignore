@@ -1,0 +1,24 @@
+
+# InsForge & AI agent skills
+.insforge
+.agent
+.agents
+.augment
+.claude
+.cline
+.github/copilot*
+.kilocode
+.qoder
+.qwen
+.roo
+.trae
+.windsurf
+
+# Local Netlify folder
+.netlify
+
+# Build and dependencies
+node_modules
+dist
+.env
+*.tsbuildinfo
