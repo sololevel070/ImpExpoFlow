@@ -1,25 +1,24 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'npm:@insforge/sdk';
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-serve(async (req) => {
+export default async function (req: Request): Promise<Response> {
     if (req.method === 'OPTIONS') {
         return new Response('ok', { headers: corsHeaders })
     }
 
     try {
-        const supabase = createClient(
-            Deno.env.get('SUPABASE_URL') ?? '',
-            Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-        )
+        const url = Deno.env.get('INSFORGE_URL') || Deno.env.get('SUPABASE_URL') || Deno.env.get('OSS_HOST');
+        const key = Deno.env.get('SERVICE_ROLE_KEY') || Deno.env.get('API_KEY') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+
+        if (!url || !key) throw new Error('Missing configuration');
+
+        const client = createClient(url, key);
 
         // Mocking an RSS/API response for trade news
-        // In a production environment, you would fetch from a real source like:
-        // https://newsapi.org/v2/everything?q="global trade" OR a trade-specific RSS feed.
         const mockNewsSources = [
             {
                 title: "EU to Impose New Tariffs on Electric Vehicle Imports",
@@ -61,7 +60,7 @@ serve(async (req) => {
 
         const results = [];
         for (const item of mockNewsSources) {
-            const { data, error } = await supabase
+            const { data, error } = await client
                 .from('trade_news')
                 .upsert({
                     ...item,
@@ -80,10 +79,10 @@ serve(async (req) => {
             JSON.stringify({ message: "Sync complete", count: results.length }),
             { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         )
-    } catch (error) {
+    } catch (error: any) {
         return new Response(
             JSON.stringify({ error: error.message }),
             { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         )
     }
-})
+}
