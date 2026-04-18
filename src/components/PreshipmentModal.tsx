@@ -16,10 +16,50 @@ interface ModalProps {
 interface LineItem {
     description: string;
     hsnCode: string;
-    qty: number;
+    qty: number | string;
     uom: string;
-    rate: number;
-    igstPercent: number;
+    rate: number | string;
+    igstPercent: number | string;
+}
+
+interface PreshipmentForm {
+    lead_id: string;
+    gstin: string;
+    exporterName: string;
+    exporterCompany: string;
+    exporterAddress: string;
+    exporterContact: string;
+    conversionRate: number | string;
+    invoiceNo: string;
+    invoiceDate: string;
+    poNumber: string;
+    iecNo: string;
+    rcmcNumber: string;
+    importerName: string;
+    importerCompany: string;
+    importerAddress: string;
+    importerCountry: string;
+    importerContact: string;
+    notifyParty: string;
+    countryOfOrigin: string;
+    countryOfDestination: string;
+    preCarriageBy: string;
+    placeOfReceipt: string;
+    vesselFlight: string;
+    portOfLoading: string;
+    portOfDischarge: string;
+    finalDestination: string;
+    paymentTerms: string;
+    shippingCondition: string;
+    dateOfShipment: string;
+    marksAndNos: string;
+    grossWeight: string;
+    netWeight: string;
+    rodtep: boolean;
+    dutyDrawback: boolean;
+    tmaScheme: boolean;
+    epcgLicence: string;
+    lutApplicable: boolean;
 }
 
 const defaultItem: LineItem = { description: '', hsnCode: '', qty: 0, uom: 'Cubic Foot', rate: 0, igstPercent: 18 };
@@ -53,7 +93,7 @@ export default function PreshipmentModal({ isOpen, onClose, onSuccess, editInvoi
     const [logo, setLogo] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const [form, setForm] = useState({
+    const [form, setForm] = useState<PreshipmentForm>({
         lead_id: '',
         gstin: '',
         exporterName: '',
@@ -125,7 +165,7 @@ export default function PreshipmentModal({ isOpen, onClose, onSuccess, editInvoi
         if (data) setLeads(data);
     }
 
-    const updateForm = (field: string, value: any) => setForm(prev => ({ ...prev, [field]: value }));
+    const updateForm = (field: keyof PreshipmentForm, value: any) => setForm(prev => ({ ...prev, [field]: value }));
     const updateItem = (i: number, field: keyof LineItem, value: any) => {
         const next = [...items];
         next[i] = { ...next[i], [field]: value };
@@ -146,8 +186,8 @@ export default function PreshipmentModal({ isOpen, onClose, onSuccess, editInvoi
     };
 
     const computedItems = items.map(item => {
-        const base = (item.qty || 0) * (item.rate || 0);
-        const igst = base * (item.igstPercent / 100);
+        const base = (Number(item.qty) || 0) * (Number(item.rate) || 0);
+        const igst = base * ((Number(item.igstPercent) || 0) / 100);
         return {
             ...item,
             amountBeforeTax: base,
@@ -197,10 +237,25 @@ export default function PreshipmentModal({ isOpen, onClose, onSuccess, editInvoi
 
     if (!isOpen) return null;
 
-    const f = (label: string, field: string, type = 'text', placeholder = '') => (
+    const f = (label: string, field: keyof PreshipmentForm, type = 'text', placeholder = '') => (
         <div>
             <label className={labelCls}>{label}</label>
-            <input type={type} className={inputCls} value={(form as any)[field]} onChange={e => updateForm(field, type === 'number' ? parseFloat(e.target.value) || 0 : e.target.value)} placeholder={placeholder} />
+            <input
+                type={type}
+                className={inputCls}
+                value={(form as any)[field] ?? ''}
+                onChange={e => {
+                    const val = e.target.value;
+                    if (type === 'number') {
+                        if (val === "" || !isNaN(Number(val))) {
+                            updateForm(field, val);
+                        }
+                    } else {
+                        updateForm(field, val);
+                    }
+                }}
+                placeholder={placeholder}
+            />
         </div>
     );
 
@@ -343,9 +398,42 @@ export default function PreshipmentModal({ isOpen, onClose, onSuccess, editInvoi
                                         </div>
                                     </div>
                                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                        <input type="number" className={inputCls} value={item.qty} onChange={e => updateItem(i, 'qty', Number(e.target.value))} placeholder="Qty" />
-                                        <input type="number" className={inputCls} value={item.rate} onChange={e => updateItem(i, 'rate', Number(e.target.value))} placeholder={`Rate (${currency})`} />
-                                        <input type="number" className={inputCls} value={item.igstPercent} onChange={e => updateItem(i, 'igstPercent', Number(e.target.value))} placeholder="IGST %" />
+                                        <input
+                                            type="number"
+                                            className={inputCls}
+                                            value={item.qty ?? ''}
+                                            onChange={e => {
+                                                const val = e.target.value;
+                                                if (val === "" || !isNaN(Number(val))) {
+                                                    updateItem(i, 'qty', val);
+                                                }
+                                            }}
+                                            placeholder="Qty"
+                                        />
+                                        <input
+                                            type="number"
+                                            className={inputCls}
+                                            value={item.rate ?? ''}
+                                            onChange={e => {
+                                                const val = e.target.value;
+                                                if (val === "" || !isNaN(Number(val))) {
+                                                    updateItem(i, 'rate', val);
+                                                }
+                                            }}
+                                            placeholder={`Rate (${currency})`}
+                                        />
+                                        <input
+                                            type="number"
+                                            className={inputCls}
+                                            value={item.igstPercent ?? ''}
+                                            onChange={e => {
+                                                const val = e.target.value;
+                                                if (val === "" || !isNaN(Number(val))) {
+                                                    updateItem(i, 'igstPercent', val);
+                                                }
+                                            }}
+                                            placeholder="IGST %"
+                                        />
                                         <div className="bg-white px-3 py-2 border rounded-lg text-sm font-bold text-sky-700 flex items-center">₹{item.amountAfterTax.toFixed(2)}</div>
                                     </div>
                                 </div>
@@ -362,7 +450,7 @@ export default function PreshipmentModal({ isOpen, onClose, onSuccess, editInvoi
                             {f('EPCG Licence', 'epcgLicence')}
                         </div>
                         <div className="flex flex-wrap gap-4 pt-2">
-                            {['rodtep', 'dutyDrawback', 'tmaScheme', 'lutApplicable'].map(key => (
+                            {(['rodtep', 'dutyDrawback', 'tmaScheme', 'lutApplicable'] as const).map(key => (
                                 <label key={key} className="flex items-center gap-2 cursor-pointer">
                                     <input type="checkbox" checked={(form as any)[key]} onChange={e => updateForm(key, e.target.checked)} className="w-4 h-4 text-sky-500" />
                                     <span className="text-xs font-medium uppercase text-slate-600">{key.replace(/([A-Z])/g, ' $1')}</span>

@@ -55,10 +55,22 @@ function FormField({ label, field, type = 'text', placeholder = '', value, onCha
     return (
         <div>
             <label className={labelClass}>{label}</label>
-            <input type={type} placeholder={placeholder}
+            <input
+                type={type}
+                placeholder={placeholder}
                 value={value ?? ''}
-                onChange={e => onChange(field, type === 'number' ? parseFloat(e.target.value) || 0 : e.target.value)}
-                className={inputClass} />
+                onChange={e => {
+                    const val = e.target.value;
+                    if (type === 'number') {
+                        if (val === "" || !isNaN(Number(val))) {
+                            onChange(field, val);
+                        }
+                    } else {
+                        onChange(field, val);
+                    }
+                }}
+                className={inputClass}
+            />
         </div>
     );
 }
@@ -120,7 +132,8 @@ export default function QuoteModal({ isOpen, onClose, onSuccess, editQuote }: Mo
             items[index] = { ...items[index], [field]: value };
             if (field === 'rate' || field === 'quantity') {
                 const qty = parseFloat(String(items[index].quantity)) || 0;
-                items[index].totalAmt = qty * (items[index].rate || 0);
+                const rate = parseFloat(String(items[index].rate)) || 0;
+                items[index].totalAmt = qty * rate;
             }
             return { ...prev, lineItems: items };
         });
@@ -130,10 +143,10 @@ export default function QuoteModal({ isOpen, onClose, onSuccess, editQuote }: Mo
     const removeLineItem = (i: number) => setFormData(prev => ({ ...prev, lineItems: prev.lineItems.filter((_, idx) => idx !== i) }));
 
     const calcTotal = () => {
-        const itemsTotal = formData.lineItems.reduce((s, i) => s + i.totalAmt, 0);
-        return itemsTotal + (formData.packagingCost || 0) + (formData.freightCost || 0)
-            + (formData.otherTransportCosts || 0) + (formData.handlingClearance || 0)
-            + (formData.insuranceCost || 0) + (formData.assists || 0) + (formData.dutiesAndTaxes || 0);
+        const itemsTotal = formData.lineItems.reduce((s, i) => s + (i.totalAmt || 0), 0);
+        return itemsTotal + (Number(formData.packagingCost) || 0) + (Number(formData.freightCost) || 0)
+            + (Number(formData.otherTransportCosts) || 0) + (Number(formData.handlingClearance) || 0)
+            + (Number(formData.insuranceCost) || 0) + (Number(formData.assists) || 0) + (Number(formData.dutiesAndTaxes) || 0);
     };
 
     const handleSave = async () => {
@@ -383,7 +396,19 @@ export default function QuoteModal({ isOpen, onClose, onSuccess, editQuote }: Mo
                                         </div>
                                         <div>
                                             <label className={labelClass}>Rate (USD/Unit)</label>
-                                            <input type="number" step="0.01" value={item.rate || ''} onChange={e => updateLineItem(i, 'rate', parseFloat(e.target.value) || 0)} className={inputClass} placeholder="0.00" />
+                                            <input
+                                                type="number"
+                                                step="0.01"
+                                                value={item.rate ?? ''}
+                                                onChange={e => {
+                                                    const val = e.target.value;
+                                                    if (val === "" || !isNaN(Number(val))) {
+                                                        updateLineItem(i, 'rate', val);
+                                                    }
+                                                }}
+                                                className={inputClass}
+                                                placeholder="0.00"
+                                            />
                                         </div>
                                         <div>
                                             <label className={labelClass}>Total (USD)</label>
@@ -466,7 +491,7 @@ export default function QuoteModal({ isOpen, onClose, onSuccess, editQuote }: Mo
                         </div>
                         <div className="text-right text-xs text-slate-500">
                             <p>Items: ${formData.lineItems.reduce((s, i) => s + i.totalAmt, 0).toFixed(2)}</p>
-                            <p>Charges: ${((formData.packagingCost || 0) + (formData.freightCost || 0) + (formData.otherTransportCosts || 0) + (formData.handlingClearance || 0) + (formData.insuranceCost || 0) + (formData.assists || 0) + (formData.dutiesAndTaxes || 0)).toFixed(2)}</p>
+                            <p>Charges: ${((Number(formData.packagingCost) || 0) + (Number(formData.freightCost) || 0) + (Number(formData.otherTransportCosts) || 0) + (Number(formData.handlingClearance) || 0) + (Number(formData.insuranceCost) || 0) + (Number(formData.assists) || 0) + (Number(formData.dutiesAndTaxes) || 0)).toFixed(2)}</p>
                         </div>
                     </div>
                 </div>

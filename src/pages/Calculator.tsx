@@ -6,10 +6,20 @@ import CurrencySwitcher from '../components/CurrencySwitcher';
 import CustomDropdown from '../components/CustomDropdown';
 
 
+interface CalculatorInputs {
+    productCost: number | string;
+    freight: number | string;
+    insurance: number | string;
+    dutiesPercent: number | string;
+    otherFees: number | string;
+    sellPrice: number | string;
+    incoterm: string;
+}
+
 export default function CostCalculator() {
     const { currency, symbol, rate } = useCurrency();
 
-    const [inputs, setInputs] = useState({
+    const [inputs, setInputs] = useState<CalculatorInputs>({
         productCost: 10000,
         freight: 1200,
         insurance: 150,
@@ -23,19 +33,27 @@ export default function CostCalculator() {
 
     useEffect(() => {
         const res = calculateLandedCost(
-            inputs.productCost,
-            inputs.freight,
-            inputs.insurance,
-            inputs.dutiesPercent,
-            inputs.otherFees
+            Number(inputs.productCost) || 0,
+            Number(inputs.freight) || 0,
+            Number(inputs.insurance) || 0,
+            Number(inputs.dutiesPercent) || 0,
+            Number(inputs.otherFees) || 0
         );
-        const margin = calculateProfitMargin(inputs.sellPrice, res.landedCost);
+        const margin = calculateProfitMargin(Number(inputs.sellPrice) || 0, res.landedCost);
         setResults({ ...res, margin });
     }, [inputs]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
-        setInputs(prev => ({ ...prev, [name]: name === 'incoterm' ? value : Number(value) }));
+        if (name === 'incoterm') {
+            setInputs(prev => ({ ...prev, [name]: value }));
+            return;
+        }
+
+        // Allow empty string or numbers
+        if (value === "" || !isNaN(Number(value))) {
+            setInputs(prev => ({ ...prev, [name]: value }));
+        }
     };
 
     const fmt = (val: number) => `${symbol}${(val * rate).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -84,7 +102,7 @@ export default function CostCalculator() {
                                     <input
                                         type="number"
                                         name="productCost"
-                                        value={inputs.productCost}
+                                        value={inputs.productCost ?? ""}
                                         onChange={handleInputChange}
                                         className="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none font-semibold"
                                     />
@@ -97,7 +115,7 @@ export default function CostCalculator() {
                                     <input
                                         type="number"
                                         name="freight"
-                                        value={inputs.freight}
+                                        value={inputs.freight ?? ""}
                                         onChange={handleInputChange}
                                         className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none"
                                     />
@@ -107,7 +125,7 @@ export default function CostCalculator() {
                                     <input
                                         type="number"
                                         name="insurance"
-                                        value={inputs.insurance}
+                                        value={inputs.insurance ?? ""}
                                         onChange={handleInputChange}
                                         className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none"
                                     />
@@ -119,7 +137,7 @@ export default function CostCalculator() {
                                 <input
                                     type="number"
                                     name="dutiesPercent"
-                                    value={inputs.dutiesPercent}
+                                    value={inputs.dutiesPercent ?? ""}
                                     onChange={handleInputChange}
                                     className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none"
                                 />
@@ -132,7 +150,7 @@ export default function CostCalculator() {
                                     <input
                                         type="number"
                                         name="sellPrice"
-                                        value={inputs.sellPrice}
+                                        value={inputs.sellPrice ?? ""}
                                         onChange={handleInputChange}
                                         className="w-full pl-8 pr-4 py-3 bg-sky-50 border border-sky-100 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none font-bold text-sky-900"
                                     />
@@ -170,7 +188,7 @@ export default function CostCalculator() {
                             </h2>
                             <div className="mt-4 flex items-center gap-2">
                                 <span className="text-xs font-semibold text-slate-600 uppercase tracking-tighter">Net Profit:</span>
-                                <span className="text-sm sm:text-base font-black text-slate-900">{fmt(inputs.sellPrice - results?.landedCost)}</span>
+                                <span className="text-sm sm:text-base font-black text-slate-900">{fmt((Number(inputs.sellPrice) || 0) - (results?.landedCost || 0))}</span>
                             </div>
                         </div>
                     </div>
@@ -188,10 +206,10 @@ export default function CostCalculator() {
                                         <Package className="w-3.5 h-3.5" />
                                         Ex-Works Product Value
                                     </span>
-                                    <span className="text-slate-900">{fmt(inputs.productCost)}</span>
+                                    <span className="text-slate-900">{fmt(Number(inputs.productCost) || 0)}</span>
                                 </div>
                                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                                    <div className="bg-sky-500 h-full" style={{ width: `${(inputs.productCost / results?.landedCost) * 100}%` }}></div>
+                                    <div className="bg-sky-500 h-full" style={{ width: `${(Number(inputs.productCost) / (results?.landedCost || 1)) * 100}%` }}></div>
                                 </div>
                             </div>
 
@@ -201,10 +219,10 @@ export default function CostCalculator() {
                                         <Truck className="w-3.5 h-3.5" />
                                         Logistics & Insurance
                                     </span>
-                                    <span className="text-slate-900">{fmt(inputs.freight + inputs.insurance)}</span>
+                                    <span className="text-slate-900">{fmt((Number(inputs.freight) || 0) + (Number(inputs.insurance) || 0))}</span>
                                 </div>
                                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                                    <div className="bg-slate-900 h-full" style={{ width: `${((inputs.freight + inputs.insurance) / results?.landedCost) * 100}%` }}></div>
+                                    <div className="bg-slate-900 h-full" style={{ width: `${((Number(inputs.freight) + Number(inputs.insurance)) / (results?.landedCost || 1)) * 100}%` }}></div>
                                 </div>
                             </div>
 

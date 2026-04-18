@@ -15,7 +15,13 @@ export default function InvoiceModal({ isOpen, onClose, onSuccess, editInvoice }
     const { user } = useAuth();
     const [loading, setLoading] = useState(false);
     const [leads, setLeads] = useState<any[]>([]);
-    const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState<{
+        lead_id: string;
+        invoice_number: string;
+        total_amount: number | string;
+        due_date: string;
+        status: string;
+    }>({
         lead_id: '',
         invoice_number: '',
         total_amount: 0,
@@ -61,16 +67,21 @@ export default function InvoiceModal({ isOpen, onClose, onSuccess, editInvoice }
         e.preventDefault();
         setLoading(true);
         try {
+            const dataToSave = {
+                ...formData,
+                total_amount: Number(formData.total_amount) || 0
+            };
+
             if (isEditing) {
                 const { error } = await insforge.database
                     .from('invoices')
-                    .update(formData)
+                    .update(dataToSave)
                     .eq('id', editInvoice.id);
                 if (error) throw error;
             } else {
                 const { error } = await insforge.database
                     .from('invoices')
-                    .insert([{ ...formData, user_id: user?.id }]);
+                    .insert([{ ...dataToSave, user_id: user?.id }]);
                 if (error) throw error;
             }
             onSuccess();
@@ -124,8 +135,13 @@ export default function InvoiceModal({ isOpen, onClose, onSuccess, editInvoice }
                                 <input
                                     type="number"
                                     required
-                                    value={formData.total_amount}
-                                    onChange={e => setFormData({ ...formData, total_amount: Number(e.target.value) })}
+                                    value={formData.total_amount ?? ""}
+                                    onChange={e => {
+                                        const val = e.target.value;
+                                        if (val === "" || !isNaN(Number(val))) {
+                                            setFormData({ ...formData, total_amount: val });
+                                        }
+                                    }}
                                     className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 outline-none transition-all"
                                 />
                             </div>

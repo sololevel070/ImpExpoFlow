@@ -7,7 +7,7 @@ export interface QuoteLineItem {
     hsCode: string;
     weight: string;
     quantity: string;
-    rate: number;
+    rate: number | string;
     totalAmt: number;
 }
 
@@ -67,13 +67,13 @@ export interface QuoteFormData {
     deliveryOnOriginPort: string;
 
     // Costs
-    packagingCost: number;
-    freightCost: number;
-    otherTransportCosts: number;
-    handlingClearance: number;
-    insuranceCost: number;
-    assists: number;
-    dutiesAndTaxes: number;
+    packagingCost: number | string;
+    freightCost: number | string;
+    otherTransportCosts: number | string;
+    handlingClearance: number | string;
+    insuranceCost: number | string;
+    assists: number | string;
+    dutiesAndTaxes: number | string;
 
     // Bank Details
     bankName: string;
@@ -264,33 +264,33 @@ export function generateQuotePDF(data: QuoteFormData): jsPDF {
 
     // Left column: Shipping info
     drawCell(doc, margin, y, halfW, costRowH, 'Transhipment:', data.transhipment || 'N/A', costLabelW);
-    drawCell(doc, rX, y, halfW, costRowH, 'Packaging Cost:', data.packagingCost ? data.packagingCost.toFixed(2) : '0.00', costLabelW);
+    drawCell(doc, rX, y, halfW, costRowH, 'Packaging Cost:', data.packagingCost ? Number(data.packagingCost).toFixed(2) : '0.00', costLabelW);
     y += costRowH;
     drawCell(doc, margin, y, halfW, costRowH, 'Partial Shipment:', data.partialShipment || 'N/A', costLabelW);
-    drawCell(doc, rX, y, halfW, costRowH, 'Freight Cost:', data.freightCost ? data.freightCost.toFixed(2) : '0.00', costLabelW);
+    drawCell(doc, rX, y, halfW, costRowH, 'Freight Cost:', data.freightCost ? Number(data.freightCost).toFixed(2) : '0.00', costLabelW);
     y += costRowH;
     drawCell(doc, margin, y, halfW, costRowH, 'Delivery on Origin Port:', data.deliveryOnOriginPort || 'N/A', costLabelW);
-    drawCell(doc, rX, y, halfW, costRowH, 'Other Transport Costs:', data.otherTransportCosts ? data.otherTransportCosts.toFixed(2) : '0.00', costLabelW);
+    drawCell(doc, rX, y, halfW, costRowH, 'Other Transport Costs:', data.otherTransportCosts ? Number(data.otherTransportCosts).toFixed(2) : '0.00', costLabelW);
     y += costRowH;
 
     // Bank details + more costs
     drawCell(doc, margin, y, halfW, costRowH, 'Bank Details:', data.bankName || '', costLabelW);
-    drawCell(doc, rX, y, halfW, costRowH, 'Handling / Clearance:', data.handlingClearance ? data.handlingClearance.toFixed(2) : '0.00', costLabelW);
+    drawCell(doc, rX, y, halfW, costRowH, 'Handling / Clearance:', data.handlingClearance ? Number(data.handlingClearance).toFixed(2) : '0.00', costLabelW);
     y += costRowH;
     drawCell(doc, margin, y, halfW, costRowH, '', '', costLabelW);
-    drawCell(doc, rX, y, halfW, costRowH, 'Insurance Cost:', data.insuranceCost ? data.insuranceCost.toFixed(2) : '0.00', costLabelW);
+    drawCell(doc, rX, y, halfW, costRowH, 'Insurance Cost:', data.insuranceCost ? Number(data.insuranceCost).toFixed(2) : '0.00', costLabelW);
     y += costRowH;
     drawCell(doc, margin, y, halfW, costRowH, 'Beneficiary:', data.beneficiary || '', costLabelW);
-    drawCell(doc, rX, y, halfW, costRowH, 'Assists:', data.assists ? data.assists.toFixed(2) : '0.00', costLabelW);
+    drawCell(doc, rX, y, halfW, costRowH, 'Assists:', data.assists ? Number(data.assists).toFixed(2) : '0.00', costLabelW);
     y += costRowH;
     drawCell(doc, margin, y, halfW, costRowH, 'Bank Swift Code:', data.bankSwiftCode || '', costLabelW);
-    drawCell(doc, rX, y, halfW, costRowH, 'Duties and Taxes:', data.dutiesAndTaxes ? data.dutiesAndTaxes.toFixed(2) : '0.00', costLabelW);
+    drawCell(doc, rX, y, halfW, costRowH, 'Duties and Taxes:', data.dutiesAndTaxes ? Number(data.dutiesAndTaxes).toFixed(2) : '0.00', costLabelW);
     y += costRowH;
 
     // Total Invoice Value
-    const totalInvoice = itemsTotal + (data.packagingCost || 0) + (data.freightCost || 0)
-        + (data.otherTransportCosts || 0) + (data.handlingClearance || 0)
-        + (data.insuranceCost || 0) + (data.assists || 0) + (data.dutiesAndTaxes || 0);
+    const totalInvoice = itemsTotal + (Number(data.packagingCost) || 0) + (Number(data.freightCost) || 0)
+        + (Number(data.otherTransportCosts) || 0) + (Number(data.handlingClearance) || 0)
+        + (Number(data.insuranceCost) || 0) + (Number(data.assists) || 0) + (Number(data.dutiesAndTaxes) || 0);
 
     drawCell(doc, margin, y, halfW, costRowH, 'Bank A/C No.:', data.bankAccountNo || '', costLabelW);
     doc.setFillColor(20, 60, 100);
